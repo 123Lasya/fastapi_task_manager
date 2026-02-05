@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <h1>📝 Task Manager</h1>
+
+    <form id="taskForm">
+      <input type="text" id="title" placeholder="Task title" required />
+      <input type="text" id="description" placeholder="Description" />
+      <button type="submit">Add Task</button>
+    </form>
+
+    <h2>Tasks</h2>
+    <ul id="taskList"></ul>
+
+    <script>
+      const apiUrl = "/tasks";
+
+      async function loadTasks() {
+        const res = await fetch(apiUrl);
+        const tasks = await res.json();
+
+        const list = document.getElementById("taskList");
+        list.innerHTML = "";
+
+        tasks.forEach((task) => {
+          const li = document.createElement("li");
+          li.innerHTML = `
+                    <strong>${task.title}</strong> - ${task.status}
+                    <button onclick="deleteTask(${task.id})">❌</button>
+                `;
+          list.appendChild(li);
+        });
+      }
+
+      document
+        .getElementById("taskForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: title.value,
+              description: description.value,
+              status: "pending",
+            }),
+          });
+
+          e.target.reset();
+          loadTasks();
+        });
+
+      async function deleteTask(id) {
+        await fetch(`${apiUrl}/${id}`, { method: "DELETE" });
+        loadTasks();
+      }
+
+      loadTasks();
+    </script>
+  </body>
+</html>
